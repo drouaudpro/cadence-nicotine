@@ -2,6 +2,8 @@
 
 Petite application web mobile pour journaliser des prises de nicotine selon des intervalles personnels.
 
+L’accueil est personnalisé pour Victor avec une phrase de motivation quotidienne. L’historique propose des graphiques par jour, semaine et mois, et la page « Effets » synthétise les effets négatifs connus ou possibles du vapotage.
+
 ## Règles appliquées
 
 - 90 minutes entre deux taffs « travail » ;

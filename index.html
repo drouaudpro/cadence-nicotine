@@ -11,7 +11,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icon-180.png" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=5" />
     <title>Cadence — journal nicotine</title>
   </head>
   <body>
@@ -31,6 +31,11 @@
       <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
       <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.7a5.5 5.5 0 0 0-7.8 0L12 6.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.5a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+      <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></symbol>
+      <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9.5 4.5A3.5 3.5 0 0 0 6 8v.4A3.5 3.5 0 0 0 4.5 15 3.5 3.5 0 0 0 9 19.5M14.5 4.5A3.5 3.5 0 0 1 18 8v.4a3.5 3.5 0 0 1 1.5 6.6 3.5 3.5 0 0 1-4.5 4.5M12 3v18M8 9c1.7 0 3 1.3 3 3M16 9c-1.7 0-3 1.3-3 3M8.5 16c1.4 0 2.5-1.1 2.5-2.5M15.5 16c-1.4 0-2.5-1.1-2.5-2.5"/></symbol>
+      <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.2 15h9.6"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3 13.7 8.3 19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7ZM19 17l.7 2.3L22 20l-2.3.7L19 23l-.7-2.3L16 20l2.3-.7Z"/></symbol>
     </svg>
 
     <div class="app-shell">
@@ -52,12 +57,17 @@
           <div class="day-heading">
             <div>
               <p class="eyebrow" id="full-date">Aujourd’hui</p>
-              <h2>Ton rythme, en clair.</h2>
+              <h2>Bonjour Victor.</h2>
             </div>
             <div class="day-total" aria-label="Nombre de prises aujourd’hui">
               <strong id="day-count">0</strong><span>taff</span>
             </div>
           </div>
+
+          <article class="motivation-card">
+            <div class="motivation-topline"><svg><use href="#i-spark"></use></svg><span>Ta phrase du jour</span></div>
+            <p id="motivation-text">Une envie est un passage, pas une consigne.</p>
+          </article>
 
           <article class="status-card status-ready" id="status-card">
             <div class="status-topline">
@@ -148,21 +158,27 @@
         <section class="view" id="view-history" data-view="history" hidden>
           <div class="page-heading">
             <p class="eyebrow">Vue d’ensemble</p>
-            <h2>Ton historique</h2>
-            <p>Les données restent dans ce navigateur.</p>
+            <h2>Ton rythme, Victor.</h2>
+            <p>Observe les tendances sans juger les journées.</p>
+          </div>
+
+          <div class="range-switch" role="group" aria-label="Période du graphique">
+            <button class="active" data-chart-range="daily" aria-pressed="true">Jour</button>
+            <button data-chart-range="weekly" aria-pressed="false">Semaine</button>
+            <button data-chart-range="monthly" aria-pressed="false">Mois</button>
           </div>
 
           <div class="summary-grid">
-            <article><small>7 derniers jours</small><strong id="week-total">0</strong><span>taffs enregistrées</span></article>
-            <article><small>Jours suivis</small><strong id="tracked-days">0</strong><span>sur les 7 derniers</span></article>
+            <article><small id="period-total-label">7 derniers jours</small><strong id="period-total">0</strong><span>taffs enregistrées</span></article>
+            <article><small>Moyenne</small><strong id="period-average">0</strong><span id="period-average-copy">par jour</span></article>
           </div>
 
           <article class="chart-card">
             <div class="section-heading-row">
-              <div><p class="eyebrow">7 jours</p><h3>Rythme quotidien</h3></div>
+              <div><p class="eyebrow" id="chart-period-label">7 jours</p><h3 id="chart-title">Par jour</h3></div>
               <div class="legend"><i></i> prises</div>
             </div>
-            <div class="bar-chart" id="week-chart" role="img" aria-label="Prises des sept derniers jours"></div>
+            <div class="bar-chart" id="history-chart" role="img" aria-label="Nombre de taffs par jour"></div>
           </article>
 
           <section class="history-list-section">
@@ -178,92 +194,85 @@
           </section>
         </section>
 
-        <section class="view" id="view-safety" data-view="safety" hidden>
+        <section class="view" id="view-effects" data-view="effects" hidden>
           <div class="page-heading">
-            <p class="eyebrow coral-text">À garder sous la main</p>
-            <h2>Surutilisation & surdosage</h2>
-            <p>Reconnaître les signaux, sans minimiser ni paniquer.</p>
+            <p class="eyebrow coral-text">Comprendre ce que tu inhales</p>
+            <h2>Les effets négatifs du vapotage</h2>
+            <p>Ce qui est observé aujourd’hui, et ce qui reste encore incertain.</p>
           </div>
 
-          <article class="emergency-card">
-            <div class="emergency-label"><span></span>Urgence</div>
-            <h3>Difficulté à respirer, convulsions, perte de connaissance ou confusion importante&nbsp;?</h3>
-            <p>Arrête la nicotine et appelle immédiatement les urgences. Ne reste pas seul·e et ne conduis pas.</p>
-            <div class="emergency-actions">
-              <a href="tel:112">Appeler le 112</a>
-              <a href="tel:15">Appeler le 15 <small>France</small></a>
+          <article class="effects-hero">
+            <p class="eyebrow">Le point essentiel</p>
+            <h3>L’aérosol n’est pas simplement de la vapeur d’eau.</h3>
+            <p>Il peut contenir de la nicotine, des particules ultrafines, des aldéhydes, des composés organiques volatils et des métaux.</p>
+            <div class="exposure-tags">
+              <span>Nicotine</span><span>Aldéhydes</span><span>Particules</span><span>Métaux possibles</span>
             </div>
           </article>
 
-          <article class="symptom-card early">
-            <div class="symptom-number">01</div>
+          <article class="effect-card dependency">
+            <span class="effect-icon"><svg><use href="#i-brain"></use></svg></span>
             <div>
-              <p class="eyebrow">Signes précoces possibles</p>
-              <h3>Le corps dit “trop”</h3>
-              <ul class="tag-list">
-                <li>Nausées ou vomissements</li><li>Mal de tête</li><li>Vertiges</li><li>Douleur abdominale ou diarrhée</li><li>Transpiration / salivation</li><li>Tremblements ou agitation</li><li>Cœur qui s’accélère</li>
-              </ul>
-              <p class="guidance">N’en reprends pas. Si plusieurs signes apparaissent, s’aggravent ou t’inquiètent, demande rapidement l’avis d’un centre antipoison ou d’un professionnel de santé.</p>
+              <p class="eyebrow">Cerveau & dépendance</p>
+              <h3>Le circuit qui réclame la prochaine taff</h3>
+              <p>La nicotine crée une dépendance, renforce les envies et peut installer une tolérance : il faut davantage ou plus souvent pour rechercher le même effet.</p>
+              <ul class="effect-list"><li>Envies fortes et perte de contrôle</li><li>Irritabilité, agitation ou anxiété au manque</li><li>Sommeil et concentration perturbés</li><li>Humeur basse possible pendant le sevrage</li></ul>
             </div>
           </article>
 
-          <article class="symptom-card severe">
-            <div class="symptom-number">02</div>
+          <article class="effect-card respiratory">
+            <span class="effect-icon"><svg><use href="#i-wind"></use></svg></span>
             <div>
-              <p class="eyebrow">Signes sévères</p>
-              <h3>Une prise en charge urgente</h3>
-              <ul class="tag-list">
-                <li>Faiblesse marquée</li><li>Contractions musculaires</li><li>Convulsions</li><li>Rythme cardiaque anormal</li><li>Tension très basse</li><li>Respiration lente ou difficile</li><li>Perte de connaissance</li>
-              </ul>
+              <p class="eyebrow">Poumons & voies respiratoires</p>
+              <h3>Des effets ressentis dès maintenant</h3>
+              <ul class="effect-list"><li>Toux</li><li>Bouche et gorge sèches ou irritées</li><li>Essoufflement</li><li>Maux de tête</li></ul>
+              <p>L’Anses considère aussi possibles des effets respiratoires à moyen et long termes, même avec des liquides sans nicotine.</p>
             </div>
           </article>
 
-          <article class="symptom-card longterm">
-            <div class="symptom-number">03</div>
+          <article class="effect-card cardiovascular">
+            <span class="effect-icon"><svg><use href="#i-heart"></use></svg></span>
             <div>
-              <p class="eyebrow">Surutilisation répétée</p>
-              <h3>Les effets qui s’installent</h3>
-              <ul class="plain-list">
-                <li><span>Dépendance</span><p>Envies fortes, difficulté à réduire, usage malgré les effets indésirables.</p></li>
-                <li><span>Tolérance</span><p>Besoin d’en utiliser davantage pour rechercher le même effet.</p></li>
-                <li><span>Sevrage</span><p>Irritabilité, anxiété, agitation, sommeil ou concentration perturbés à l’arrêt.</p></li>
-                <li><span>Cardiovasculaire</span><p>La nicotine peut augmenter le rythme cardiaque et la pression artérielle.</p></li>
-                <li><span>Exposition au vapotage</span><p>L’inhalation répétée expose aussi à des substances pouvant affecter les voies respiratoires et le système cardiovasculaire.</p></li>
-              </ul>
+              <p class="eyebrow">Cœur & circulation</p>
+              <h3>Une stimulation cardiovasculaire</h3>
+              <p>La nicotine peut accélérer le rythme cardiaque et augmenter la pression artérielle. L’Anses juge probables certains effets cardiovasculaires avec nicotine et possibles d’autres effets à plus long terme.</p>
             </div>
           </article>
 
-          <article class="poison-card">
-            <span class="section-icon coral"><svg><use href="#i-shield"></use></svg></span>
+          <article class="effect-card chemicals">
+            <span class="effect-icon"><svg><use href="#i-flask"></use></svg></span>
             <div>
-              <p class="eyebrow">France · 24 h/24, 7 j/7</p>
-              <h3>Centre antipoison</h3>
-              <p>N’attends pas l’apparition de symptômes après une exposition inquiétante, notamment ingestion ou contact avec du e-liquide.</p>
-              <a href="tel:+33145425959">+33 1 45 42 59 59</a>
+              <p class="eyebrow">Substances inhalées</p>
+              <h3>Des composés toxiques malgré l’absence de combustion</h3>
+              <p>Le chauffage peut produire de l’acroléine, du formaldéhyde, de l’acétaldéhyde et d’autres aldéhydes. L’aérosol peut aussi contenir des particules ultrafines et des métaux comme le nickel, l’étain ou le plomb.</p>
+              <p>Certains de ces composés ont des effets toxiques ou cancérogènes connus. Le niveau exact du risque de cancer lié au vapotage à long terme n’est pas encore quantifié.</p>
             </div>
           </article>
 
-          <aside class="child-warning">
-            <strong>E-liquide : hors de portée des enfants et animaux.</strong>
-            <p>La nicotine peut aussi être absorbée par ingestion, par la peau ou par les yeux. En cas de contact, demande immédiatement conseil au centre antipoison.</p>
+          <aside class="evidence-note">
+            <strong>Ce que l’on ne sait pas encore</strong>
+            <p>Le vapotage est trop récent pour mesurer avec la même précision que le tabac tous ses effets après plusieurs décennies. Les risques respiratoires, cardiovasculaires et cancérogènes à long terme restent étudiés.</p>
           </aside>
 
-          <section class="sources">
-            <h3>Sources médicales</h3>
-            <a href="https://www.cdc.gov/niosh/ershdb/emergencyresponsecard_29750028.html" target="_blank" rel="noreferrer">CDC/NIOSH — signes d’intoxication nicotinique <svg><use href="#i-chevron"></use></svg></a>
-            <a href="https://centres-antipoison.net/" target="_blank" rel="noreferrer">Centres antipoison français — conduite à tenir <svg><use href="#i-chevron"></use></svg></a>
-            <a href="https://www.anses.fr/fr/content/vapoter-quels-risques-pour-la-sante" target="_blank" rel="noreferrer">Anses — risques liés au vapotage <svg><use href="#i-chevron"></use></svg></a>
-            <a href="https://www.cdc.gov/tobacco/e-cigarettes/health-effects.html" target="_blank" rel="noreferrer">CDC — dépendance et effets du vapotage <svg><use href="#i-chevron"></use></svg></a>
-          </section>
+          <article class="fact-stack">
+            <div><strong>Double usage</strong><p>Vapoter tout en continuant à fumer peut augmenter l’exposition aux toxiques et dégrader davantage la santé respiratoire.</p></div>
+            <div><strong>Grossesse et cerveau en développement</strong><p>La nicotine est nocive pour le fœtus et peut perturber le cerveau encore en développement chez les adolescents et jeunes adultes.</p></div>
+            <div><strong>Appareil</strong><p>Une batterie défectueuse peut rarement provoquer incendie, explosion ou brûlure.</p></div>
+          </article>
 
-          <p class="medical-disclaimer">Informations générales, pas un diagnostic. Aucun intervalle ni nombre de taffs ne garantit l’absence de risque. Pour adapter ou réduire ta nicotine, parle à un médecin, pharmacien ou tabacologue.</p>
+          <section class="sources">
+            <h3>Sources utilisées</h3>
+            <a href="https://www.anses.fr/fr/content/vapoter-quels-risques-pour-la-sante" target="_blank" rel="noreferrer">Anses — expertise sur les risques du vapotage <svg><use href="#i-chevron"></use></svg></a>
+            <a href="https://www.cdc.gov/tobacco/e-cigarettes/health-effects.html" target="_blank" rel="noreferrer">CDC — effets de la nicotine et de l’aérosol <svg><use href="#i-chevron"></use></svg></a>
+            <a href="https://www.nhs.uk/better-health/quit-smoking/ready-to-quit-smoking/vaping-to-quit-smoking/" target="_blank" rel="noreferrer">NHS — effets indésirables fréquents <svg><use href="#i-chevron"></use></svg></a>
+          </section>
         </section>
       </main>
 
       <nav class="bottom-nav" aria-label="Navigation principale">
         <button class="nav-item active" data-target="today"><svg><use href="#i-home"></use></svg><span>Aujourd’hui</span></button>
         <button class="nav-item" data-target="history"><svg><use href="#i-chart"></use></svg><span>Historique</span></button>
-        <button class="nav-item" data-target="safety"><svg><use href="#i-shield"></use></svg><span>Surdosage</span></button>
+        <button class="nav-item" data-target="effects"><svg><use href="#i-wind"></use></svg><span>Effets</span></button>
       </nav>
     </div>
 
@@ -297,7 +306,7 @@
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="rules.js?v=4" defer></script>
-    <script src="app.js?v=4" defer></script>
+    <script src="rules.js?v=5" defer></script>
+    <script src="app.js?v=5" defer></script>
   </body>
 </html>

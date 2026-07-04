@@ -8,22 +8,41 @@
     lunch: { title: 'Taff déjeuner', detail: 'Après le repas du midi', icon: 'i-sun' },
     dinner: { title: 'Taff dîner', detail: 'Après le repas du soir', icon: 'i-moon' }
   };
+  const MOTIVATIONS = [
+    'Une envie est un passage, pas une consigne.',
+    'Chaque intervalle respecté est une preuve que tu reprends la main.',
+    'Victor, tu n’as pas besoin d’être parfait : seulement présent à ta prochaine décision.',
+    'Retarder une envie, c’est déjà affaiblir l’automatisme.',
+    'Moins souvent. Plus consciemment. À ton rythme.',
+    'L’addiction parle vite ; toi, tu peux prendre dix secondes avant de répondre.',
+    'Ce n’est pas la taff évitée qui compte, c’est le choix que tu viens de faire.',
+    'Une petite limite tenue aujourd’hui devient une liberté demain.',
+    'Victor, garde le cap : l’envie monte, puis elle redescend.',
+    'Tu construis le contrôle dans l’espace entre l’envie et le geste.',
+    'Observer ton rythme, c’est déjà ne plus le subir.',
+    'Chaque pause volontaire apprend à ton cerveau qu’il peut attendre.',
+    'Le progrès n’est pas spectaculaire : il se cache dans les intervalles respectés.',
+    'Aujourd’hui, vise la conscience plutôt que la perfection.'
+  ];
 
   let state = loadState();
   let pendingKind = null;
   let deferredInstallPrompt = null;
   let toastTimer = null;
+  let chartRange = 'daily';
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const els = {
-    fullDate: $('#full-date'), dayCount: $('#day-count'), nowTime: $('#now-time'),
+    fullDate: $('#full-date'), dayCount: $('#day-count'), nowTime: $('#now-time'), motivationText: $('#motivation-text'),
     statusCard: $('#status-card'), statusKicker: $('#status-kicker'), statusTitle: $('#status-title'),
     statusCopy: $('#status-copy'), countdown: $('#countdown'), countdownValue: $('#countdown-value'),
     workAction: $('#work-action'), workNote: $('#work-action-note'),
     lunchAction: $('#lunch-action'), dinnerAction: $('#dinner-action'),
     lunchNote: $('#lunch-note'), dinnerNote: $('#dinner-note'), timeline: $('#timeline'), undoButton: $('#undo-button'),
-    weekTotal: $('#week-total'), trackedDays: $('#tracked-days'), weekChart: $('#week-chart'), historyList: $('#history-list'),
+    periodTotalLabel: $('#period-total-label'), periodTotal: $('#period-total'), periodAverage: $('#period-average'),
+    periodAverageCopy: $('#period-average-copy'), chartPeriodLabel: $('#chart-period-label'), chartTitle: $('#chart-title'),
+    historyChart: $('#history-chart'), historyList: $('#history-list'),
     dialog: $('#confirm-dialog'), dialogTitle: $('#dialog-title'), dialogCopy: $('#dialog-copy'),
     installDialog: $('#install-dialog'), toast: $('#toast')
   };
@@ -51,6 +70,18 @@
     const copy = new Date(date);
     copy.setHours(0, 0, 0, 0);
     return copy;
+  }
+
+  function startOfWeek(date = new Date()) {
+    const copy = startOfDay(date);
+    const daysSinceMonday = (copy.getDay() + 6) % 7;
+    copy.setDate(copy.getDate() - daysSinceMonday);
+    return copy;
+  }
+
+  function motivationFor(date = new Date()) {
+    const dayNumber = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+    return MOTIVATIONS[dayNumber % MOTIVATIONS.length];
   }
 
   function eventsForDay(date = new Date()) {
@@ -164,6 +195,7 @@
     els.fullDate.textContent = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
     els.dayCount.textContent = todayEvents.length;
     els.nowTime.textContent = timeLabel(now.getTime());
+    els.motivationText.textContent = motivationFor(now);
 
     els.statusCard.className = `status-card ${work.allowed ? 'status-ready' : work.reason === 'quiet-hours' ? 'status-closed' : 'status-wait'}`;
     els.statusKicker.textContent = work.allowed ? 'Créneau travail ouvert' : work.reason === 'quiet-hours' ? 'Repos · 22:00–06:00' : 'Pause en cours';
@@ -225,16 +257,69 @@
     return result;
   }
 
+  function countEventsBetween(start, end) {
+    return state.events.filter(event => event.at >= start.getTime() && event.at < end.getTime()).length;
+  }
+
+  function isoWeek(date) {
+    const copy = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    copy.setUTCDate(copy.getUTCDate() + 4 - (copy.getUTCDay() || 7));
+    const yearStart = new Date(Date.UTC(copy.getUTCFullYear(), 0, 1));
+    return Math.ceil((((copy - yearStart) / 86400000) + 1) / 7);
+  }
+
+  function chartSeries(range) {
+    const now = new Date();
+    if (range === 'weekly') {
+      const currentWeek = startOfWeek(now);
+      const items = [];
+      for (let offset = 7; offset >= 0; offset -= 1) {
+        const start = new Date(currentWeek);
+        start.setDate(start.getDate() - offset * 7);
+        const end = new Date(start);
+        end.setDate(end.getDate() + 7);
+        items.push({ label: `S${isoWeek(start)}`, count: countEventsBetween(start, end), current: offset === 0 });
+      }
+      return { items, totalLabel: '8 dernières semaines', periodLabel: '8 semaines', title: 'Par semaine', averageCopy: 'par semaine', aria: 'Nombre de taffs par semaine' };
+    }
+
+    if (range === 'monthly') {
+      const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const items = [];
+      for (let offset = 5; offset >= 0; offset -= 1) {
+        const start = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - offset, 1);
+        const end = new Date(start.getFullYear(), start.getMonth() + 1, 1);
+        const label = new Intl.DateTimeFormat('fr-FR', { month: 'short' }).format(start).replace('.', '');
+        items.push({ label, count: countEventsBetween(start, end), current: offset === 0 });
+      }
+      return { items, totalLabel: '6 derniers mois', periodLabel: '6 mois', title: 'Par mois', averageCopy: 'par mois', aria: 'Nombre de taffs par mois' };
+    }
+
+    const items = recentDays(7).map(day => ({
+      label: new Intl.DateTimeFormat('fr-FR', { weekday: 'short' }).format(day.date).replace('.', ''),
+      count: day.events.length,
+      current: dateKey(day.date) === dateKey(now)
+    }));
+    return { items, totalLabel: '7 derniers jours', periodLabel: '7 jours', title: 'Par jour', averageCopy: 'par jour', aria: 'Nombre de taffs par jour' };
+  }
+
   function renderHistory() {
-    const days = recentDays(7);
-    const max = Math.max(1, ...days.map(day => day.events.length));
-    els.weekTotal.textContent = days.reduce((sum, day) => sum + day.events.length, 0);
-    els.trackedDays.textContent = days.filter(day => day.events.length).length;
-    els.weekChart.innerHTML = days.map(day => {
-      const count = day.events.length;
+    const series = chartSeries(chartRange);
+    const total = series.items.reduce((sum, item) => sum + item.count, 0);
+    const average = total / series.items.length;
+    const max = Math.max(1, ...series.items.map(item => item.count));
+    els.periodTotalLabel.textContent = series.totalLabel;
+    els.periodTotal.textContent = total;
+    els.periodAverage.textContent = Number.isInteger(average) ? average : average.toFixed(1).replace('.', ',');
+    els.periodAverageCopy.textContent = series.averageCopy;
+    els.chartPeriodLabel.textContent = series.periodLabel;
+    els.chartTitle.textContent = series.title;
+    els.historyChart.setAttribute('aria-label', series.aria);
+    els.historyChart.style.gridTemplateColumns = `repeat(${series.items.length}, minmax(0, 1fr))`;
+    els.historyChart.innerHTML = series.items.map(item => {
+      const count = item.count;
       const height = count ? Math.max(8, Math.round(count / max * 100)) : 4;
-      const isToday = dateKey(day.date) === dateKey();
-      return `<div class="bar-column ${isToday ? 'today' : ''}"><div class="bar-track"><span class="bar" style="height:${height}%">${count ? `<b>${count}</b>` : ''}</span></div><small>${new Intl.DateTimeFormat('fr-FR', { weekday: 'short' }).format(day.date).replace('.', '')}</small></div>`;
+      return `<div class="bar-column ${item.current ? 'today' : ''}" title="${item.label} : ${count} taff${count > 1 ? 's' : ''}"><div class="bar-track"><span class="bar" style="height:${height}%">${count ? `<b>${count}</b>` : ''}</span></div><small>${item.label}</small></div>`;
     }).join('');
 
     const grouped = new Map();
@@ -288,6 +373,15 @@
   }
 
   $$('.nav-item').forEach(button => button.addEventListener('click', () => switchView(button.dataset.target)));
+  $$('[data-chart-range]').forEach(button => button.addEventListener('click', () => {
+    chartRange = button.dataset.chartRange;
+    $$('[data-chart-range]').forEach(option => {
+      const active = option === button;
+      option.classList.toggle('active', active);
+      option.setAttribute('aria-pressed', String(active));
+    });
+    renderHistory();
+  }));
   $$('#work-action, #lunch-action, #dinner-action').forEach(button => button.addEventListener('click', () => handleAction(button.dataset.kind)));
   els.timeline.addEventListener('click', event => {
     const button = event.target.closest('[data-delete]');
