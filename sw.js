@@ -1,5 +1,5 @@
-const CACHE = 'cadence-v3';
-const ASSETS = ['./', './index.html', './styles.css', './rules.js', './app.js', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'cadence-v4';
+const ASSETS = ['./', './index.html', './styles.css', './rules.js?v=4', './app.js?v=4', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
