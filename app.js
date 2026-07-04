@@ -2,7 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'cadence-nicotine-v1';
-  const RULES = Object.freeze({ workToWork: 90, workToMeal: 60, mealToWork: 90, cutoffHour: 21 });
+  const { RULES, isQuietHours, nextOpening } = window.CadenceRuleEngine;
   const LABELS = {
     work: { title: 'Taff travail', detail: 'Avant une session de travail', icon: 'i-briefcase' },
     lunch: { title: 'Taff déjeuner', detail: 'Après le repas du midi', icon: 'i-sun' },
@@ -82,17 +82,17 @@
 
   function countdownLabel(target, now) {
     const seconds = Math.max(0, Math.ceil((target - now.getTime()) / 1000));
-    const mins = Math.floor(seconds / 60);
+    const hours = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
     const secs = seconds % 60;
-    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    return hours
+      ? `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+      : `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }
 
   function workEligibility(now = new Date()) {
-    if (now.getHours() >= RULES.cutoffHour) {
-      const tomorrow = new Date(now);
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      tomorrow.setHours(0, 0, 0, 0);
-      return { allowed: false, reason: 'cutoff', title: 'Les sessions sont closes', copy: 'Tes règles arrêtent les taffs travail à 21:00.', target: tomorrow.getTime() };
+    if (isQuietHours(now)) {
+      return { allowed: false, reason: 'quiet-hours', title: 'C’est la plage de repos', copy: 'Les taffs travail sont bloquées entre 22:00 et 06:00.', target: nextOpening(now) };
     }
 
     const lastWork = latestEvent('work');
@@ -111,6 +111,9 @@
     const today = eventsForDay(now);
     if (today.some(event => event.kind === kind)) {
       return { allowed: false, complete: true, reason: 'complete', title: 'Déjà enregistrée', copy: `La taff ${kind === 'lunch' ? 'déjeuner' : 'dîner'} est déjà dans ton journal.` };
+    }
+    if (kind === 'dinner' && isQuietHours(now)) {
+      return { allowed: false, complete: false, reason: 'quiet-hours', title: 'Créneau dîner fermé', copy: 'La taff après dîner est bloquée entre 22:00 et 06:00.', target: nextOpening(now) };
     }
     const lastWork = latestEvent('work');
     const target = lastWork ? lastWork.at + RULES.workToMeal * 60000 : 0;
@@ -162,8 +165,8 @@
     els.dayCount.textContent = todayEvents.length;
     els.nowTime.textContent = timeLabel(now.getTime());
 
-    els.statusCard.className = `status-card ${work.allowed ? 'status-ready' : work.reason === 'cutoff' ? 'status-closed' : 'status-wait'}`;
-    els.statusKicker.textContent = work.allowed ? 'Créneau travail ouvert' : work.reason === 'cutoff' ? 'Après 21:00' : 'Pause en cours';
+    els.statusCard.className = `status-card ${work.allowed ? 'status-ready' : work.reason === 'quiet-hours' ? 'status-closed' : 'status-wait'}`;
+    els.statusKicker.textContent = work.allowed ? 'Créneau travail ouvert' : work.reason === 'quiet-hours' ? 'Repos · 22:00–06:00' : 'Pause en cours';
     els.statusTitle.textContent = work.title;
     els.statusCopy.textContent = work.copy;
     els.countdown.hidden = work.allowed;
@@ -171,7 +174,7 @@
 
     els.workAction.classList.toggle('is-blocked', !work.allowed);
     els.workAction.setAttribute('aria-disabled', String(!work.allowed));
-    els.workNote.textContent = work.allowed ? 'Créneau conforme à tes règles' : work.reason === 'cutoff' ? 'Fermé après 21:00' : `Encore ${shortDuration((work.target - now.getTime()) / 60000)}`;
+    els.workNote.textContent = work.allowed ? 'Créneau conforme à tes règles' : work.reason === 'quiet-hours' ? 'Fermé jusqu’à 06:00' : `Encore ${shortDuration((work.target - now.getTime()) / 60000)}`;
     els.workAction.querySelector('.action-leading use').setAttribute('href', work.allowed ? '#i-plus' : '#i-lock');
 
     updateMealButton('lunch', lunch, now);
@@ -185,7 +188,13 @@
     button.classList.toggle('is-blocked', !eligibility.allowed && !eligibility.complete);
     button.classList.toggle('is-complete', Boolean(eligibility.complete));
     button.setAttribute('aria-disabled', String(!eligibility.allowed));
-    note.textContent = eligibility.complete ? 'Déjà enregistrée' : eligibility.allowed ? 'Disponible' : `Bloquée · ${shortDuration((eligibility.target - now.getTime()) / 60000)}`;
+    note.textContent = eligibility.complete
+      ? 'Déjà enregistrée'
+      : eligibility.allowed
+        ? 'Disponible'
+        : eligibility.reason === 'quiet-hours'
+          ? 'Fermée jusqu’à 06:00'
+          : `Bloquée · ${shortDuration((eligibility.target - now.getTime()) / 60000)}`;
   }
 
   function renderTimeline(events) {

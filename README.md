@@ -7,7 +7,7 @@ Petite application web mobile pour journaliser des prises de nicotine selon des 
 - 90 minutes entre deux taffs « travail » ;
 - une taff repas est bloquée si une taff travail a été enregistrée dans les 60 minutes précédentes ;
 - 90 minutes après une taff repas avant une nouvelle taff travail ;
-- aucune taff travail à partir de 21:00 ;
+- aucune taff travail ni taff après dîner entre 22:00 inclus et 06:00 ;
 - une seule taff par repas et par jour.
 
 L’application affiche une disponibilité selon ces règles uniquement. Elle ne détermine pas une dose sûre et ne remplace pas un avis médical.
