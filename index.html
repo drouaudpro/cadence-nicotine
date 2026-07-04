@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f2ec" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Cadence" />
+    <meta name="description" content="Journal personnel de prises de nicotine selon vos propres intervalles." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>Cadence — journal nicotine</title>
+  </head>
+  <body>
+    <svg class="svg-sprite" aria-hidden="true">
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+      <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7M3 12h18M10 12v2h4v-2"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20V7"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v5M12 17h.01"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+    </svg>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <div>
+            <p class="eyebrow">Journal personnel</p>
+            <h1>Cadence</h1>
+          </div>
+        </div>
+        <button class="icon-button install-button" id="install-button" aria-label="Installer l’application">
+          <svg><use href="#i-download"></use></svg>
+        </button>
+      </header>
+
+      <main>
+        <section class="view active" id="view-today" data-view="today">
+          <div class="day-heading">
+            <div>
+              <p class="eyebrow" id="full-date">Aujourd’hui</p>
+              <h2>Ton rythme, en clair.</h2>
+            </div>
+            <div class="day-total" aria-label="Nombre de prises aujourd’hui">
+              <strong id="day-count">0</strong><span>taff</span>
+            </div>
+          </div>
+
+          <article class="status-card status-ready" id="status-card">
+            <div class="status-topline">
+              <span class="status-dot"></span>
+              <span id="status-kicker">Créneau travail ouvert</span>
+              <span class="now-time" id="now-time">--:--</span>
+            </div>
+            <h3 id="status-title">Tu respectes tes intervalles</h3>
+            <p id="status-copy">Selon les règles enregistrées — ce n’est pas un avis médical.</p>
+            <div class="countdown" id="countdown" hidden>
+              <span>Prochain créneau dans</span>
+              <strong id="countdown-value">00:00</strong>
+            </div>
+          </article>
+
+          <section class="action-section" aria-labelledby="work-title">
+            <div class="section-label">
+              <span class="section-icon lavender"><svg><use href="#i-briefcase"></use></svg></span>
+              <div>
+                <p class="eyebrow">Avant une session</p>
+                <h3 id="work-title">Taff travail</h3>
+              </div>
+              <span class="rule-chip">90 min</span>
+            </div>
+            <button class="primary-action" id="work-action" data-kind="work">
+              <span class="action-leading"><svg><use href="#i-plus"></use></svg></span>
+              <span class="action-text">
+                <strong>Enregistrer maintenant</strong>
+                <small id="work-action-note">Créneau conforme à tes règles</small>
+              </span>
+              <svg class="action-chevron"><use href="#i-chevron"></use></svg>
+            </button>
+          </section>
+
+          <section class="action-section" aria-labelledby="meal-title">
+            <div class="section-label">
+              <span class="section-icon peach"><svg><use href="#i-sun"></use></svg></span>
+              <div>
+                <p class="eyebrow">Juste après le repas</p>
+                <h3 id="meal-title">Taff repas</h3>
+              </div>
+              <span class="rule-chip">1 × repas</span>
+            </div>
+            <div class="meal-grid">
+              <button class="meal-action" id="lunch-action" data-kind="lunch">
+                <span class="meal-icon sun"><svg><use href="#i-sun"></use></svg></span>
+                <span><small>Après</small><strong>Déjeuner</strong><em id="lunch-note">Disponible</em></span>
+              </button>
+              <button class="meal-action" id="dinner-action" data-kind="dinner">
+                <span class="meal-icon moon"><svg><use href="#i-moon"></use></svg></span>
+                <span><small>Après</small><strong>Dîner</strong><em id="dinner-note">Disponible</em></span>
+              </button>
+            </div>
+          </section>
+
+          <section class="timeline-section" aria-labelledby="timeline-title">
+            <div class="section-heading-row">
+              <div>
+                <p class="eyebrow">Aujourd’hui</p>
+                <h3 id="timeline-title">Journal</h3>
+              </div>
+              <button class="text-button" id="undo-button" hidden>Annuler la dernière</button>
+            </div>
+            <div class="timeline" id="timeline"></div>
+          </section>
+
+          <details class="rules-card">
+            <summary>
+              <span class="section-icon mint"><svg><use href="#i-clock"></use></svg></span>
+              <span><small>Tes réglages</small><strong>Voir les règles appliquées</strong></span>
+              <svg class="summary-chevron"><use href="#i-chevron"></use></svg>
+            </summary>
+            <ul>
+              <li><strong>90 min</strong> entre deux taffs travail</li>
+              <li><strong>60 min</strong> minimum avant une taff repas</li>
+              <li><strong>90 min</strong> après une taff repas avant le travail</li>
+              <li><strong>21:00</strong> fin des taffs travail</li>
+              <li><strong>1 seule</strong> taff par repas et par jour</li>
+            </ul>
+          </details>
+
+          <aside class="dose-note">
+            <svg><use href="#i-info"></use></svg>
+            <p><strong>À propos des “20 mg”</strong> — vérifie l’étiquette : il s’agit souvent de 20 mg/ml. La dose absorbée par taff varie selon l’appareil et la façon de vapoter; cette app ne la calcule pas.</p>
+          </aside>
+        </section>
+
+        <section class="view" id="view-history" data-view="history" hidden>
+          <div class="page-heading">
+            <p class="eyebrow">Vue d’ensemble</p>
+            <h2>Ton historique</h2>
+            <p>Les données restent dans ce navigateur.</p>
+          </div>
+
+          <div class="summary-grid">
+            <article><small>7 derniers jours</small><strong id="week-total">0</strong><span>taffs enregistrées</span></article>
+            <article><small>Jours suivis</small><strong id="tracked-days">0</strong><span>sur les 7 derniers</span></article>
+          </div>
+
+          <article class="chart-card">
+            <div class="section-heading-row">
+              <div><p class="eyebrow">7 jours</p><h3>Rythme quotidien</h3></div>
+              <div class="legend"><i></i> prises</div>
+            </div>
+            <div class="bar-chart" id="week-chart" role="img" aria-label="Prises des sept derniers jours"></div>
+          </article>
+
+          <section class="history-list-section">
+            <div class="section-heading-row">
+              <div><p class="eyebrow">Détail</p><h3>Jours enregistrés</h3></div>
+            </div>
+            <div id="history-list" class="history-list"></div>
+          </section>
+
+          <section class="data-actions">
+            <button class="secondary-button" id="export-button"><svg><use href="#i-download"></use></svg>Exporter mes données</button>
+            <button class="danger-text-button" id="reset-button">Effacer tout l’historique</button>
+          </section>
+        </section>
+
+        <section class="view" id="view-safety" data-view="safety" hidden>
+          <div class="page-heading">
+            <p class="eyebrow coral-text">À garder sous la main</p>
+            <h2>Surutilisation & surdosage</h2>
+            <p>Reconnaître les signaux, sans minimiser ni paniquer.</p>
+          </div>
+
+          <article class="emergency-card">
+            <div class="emergency-label"><span></span>Urgence</div>
+            <h3>Difficulté à respirer, convulsions, perte de connaissance ou confusion importante&nbsp;?</h3>
+            <p>Arrête la nicotine et appelle immédiatement les urgences. Ne reste pas seul·e et ne conduis pas.</p>
+            <div class="emergency-actions">
+              <a href="tel:112">Appeler le 112</a>
+              <a href="tel:15">Appeler le 15 <small>France</small></a>
+            </div>
+          </article>
+
+          <article class="symptom-card early">
+            <div class="symptom-number">01</div>
+            <div>
+              <p class="eyebrow">Signes précoces possibles</p>
+              <h3>Le corps dit “trop”</h3>
+              <ul class="tag-list">
+                <li>Nausées ou vomissements</li><li>Mal de tête</li><li>Vertiges</li><li>Douleur abdominale ou diarrhée</li><li>Transpiration / salivation</li><li>Tremblements ou agitation</li><li>Cœur qui s’accélère</li>
+              </ul>
+              <p class="guidance">N’en reprends pas. Si plusieurs signes apparaissent, s’aggravent ou t’inquiètent, demande rapidement l’avis d’un centre antipoison ou d’un professionnel de santé.</p>
+            </div>
+          </article>
+
+          <article class="symptom-card severe">
+            <div class="symptom-number">02</div>
+            <div>
+              <p class="eyebrow">Signes sévères</p>
+              <h3>Une prise en charge urgente</h3>
+              <ul class="tag-list">
+                <li>Faiblesse marquée</li><li>Contractions musculaires</li><li>Convulsions</li><li>Rythme cardiaque anormal</li><li>Tension très basse</li><li>Respiration lente ou difficile</li><li>Perte de connaissance</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="symptom-card longterm">
+            <div class="symptom-number">03</div>
+            <div>
+              <p class="eyebrow">Surutilisation répétée</p>
+              <h3>Les effets qui s’installent</h3>
+              <ul class="plain-list">
+                <li><span>Dépendance</span><p>Envies fortes, difficulté à réduire, usage malgré les effets indésirables.</p></li>
+                <li><span>Tolérance</span><p>Besoin d’en utiliser davantage pour rechercher le même effet.</p></li>
+                <li><span>Sevrage</span><p>Irritabilité, anxiété, agitation, sommeil ou concentration perturbés à l’arrêt.</p></li>
+                <li><span>Cardiovasculaire</span><p>La nicotine peut augmenter le rythme cardiaque et la pression artérielle.</p></li>
+                <li><span>Exposition au vapotage</span><p>L’inhalation répétée expose aussi à des substances pouvant affecter les voies respiratoires et le système cardiovasculaire.</p></li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="poison-card">
+            <span class="section-icon coral"><svg><use href="#i-shield"></use></svg></span>
+            <div>
+              <p class="eyebrow">France · 24 h/24, 7 j/7</p>
+              <h3>Centre antipoison</h3>
+              <p>N’attends pas l’apparition de symptômes après une exposition inquiétante, notamment ingestion ou contact avec du e-liquide.</p>
+              <a href="tel:+33145425959">+33 1 45 42 59 59</a>
+            </div>
+          </article>
+
+          <aside class="child-warning">
+            <strong>E-liquide : hors de portée des enfants et animaux.</strong>
+            <p>La nicotine peut aussi être absorbée par ingestion, par la peau ou par les yeux. En cas de contact, demande immédiatement conseil au centre antipoison.</p>
+          </aside>
+
+          <section class="sources">
+            <h3>Sources médicales</h3>
+            <a href="https://www.cdc.gov/niosh/ershdb/emergencyresponsecard_29750028.html" target="_blank" rel="noreferrer">CDC/NIOSH — signes d’intoxication nicotinique <svg><use href="#i-chevron"></use></svg></a>
+            <a href="https://centres-antipoison.net/" target="_blank" rel="noreferrer">Centres antipoison français — conduite à tenir <svg><use href="#i-chevron"></use></svg></a>
+            <a href="https://www.anses.fr/fr/content/vapoter-quels-risques-pour-la-sante" target="_blank" rel="noreferrer">Anses — risques liés au vapotage <svg><use href="#i-chevron"></use></svg></a>
+            <a href="https://www.cdc.gov/tobacco/e-cigarettes/health-effects.html" target="_blank" rel="noreferrer">CDC — dépendance et effets du vapotage <svg><use href="#i-chevron"></use></svg></a>
+          </section>
+
+          <p class="medical-disclaimer">Informations générales, pas un diagnostic. Aucun intervalle ni nombre de taffs ne garantit l’absence de risque. Pour adapter ou réduire ta nicotine, parle à un médecin, pharmacien ou tabacologue.</p>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Navigation principale">
+        <button class="nav-item active" data-target="today"><svg><use href="#i-home"></use></svg><span>Aujourd’hui</span></button>
+        <button class="nav-item" data-target="history"><svg><use href="#i-chart"></use></svg><span>Historique</span></button>
+        <button class="nav-item" data-target="safety"><svg><use href="#i-shield"></use></svg><span>Surdosage</span></button>
+      </nav>
+    </div>
+
+    <dialog id="confirm-dialog" class="app-dialog">
+      <form method="dialog">
+        <button class="dialog-close" value="cancel" aria-label="Fermer"><svg><use href="#i-x"></use></svg></button>
+        <span class="dialog-icon" id="dialog-icon"><svg><use href="#i-lock"></use></svg></span>
+        <p class="eyebrow" id="dialog-kicker">Créneau bloqué</p>
+        <h2 id="dialog-title">Attends encore un peu</h2>
+        <p id="dialog-copy">Cette prise ne respecterait pas les règles que tu as définies.</p>
+        <div class="dialog-actions">
+          <button value="cancel" class="secondary-button">Revenir</button>
+          <button value="override" class="override-button" id="override-button">Enregistrer l’écart</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="install-dialog" class="app-dialog">
+      <form method="dialog">
+        <button class="dialog-close" value="cancel" aria-label="Fermer"><svg><use href="#i-x"></use></svg></button>
+        <span class="dialog-icon install"><svg><use href="#i-download"></use></svg></span>
+        <p class="eyebrow">Sur ton iPhone</p>
+        <h2>Installer Cadence</h2>
+        <ol class="install-steps">
+          <li>Ouvre cette page dans <strong>Safari</strong>.</li>
+          <li>Touche le bouton <strong>Partager</strong>.</li>
+          <li>Choisis <strong>Sur l’écran d’accueil</strong>.</li>
+        </ol>
+        <button value="cancel" class="primary-dialog-button">Compris</button>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js" defer></script>
+  </body>
+</html>
